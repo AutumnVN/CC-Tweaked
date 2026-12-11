@@ -3,7 +3,27 @@ The Speaker is a peripheral device available for CraftOS. Type "help peripheral"
 Methods exposed by the Speaker:
 playSound( sResourceName, nVolume, nPitch )
 playNote( sInstrumentName, nVolume, nPitch )
+playAudio( tAudio, nVolume )
+stop()
 
 Resource name is the same as used by the /playsound command, such as "minecraft:entity.cow.ambient".
 Instruments are as follows: "harp", "bass", "snare", "hat", and "basedrum" with the addition of "flute", "bell", "chime", and "guitar" in Minecraft versions 1.12 and above.
 Ticks is the amount of times a noteblock has been tuned (right clicked).
+
+playAudio streams raw audio to the speaker. It accepts a table of amplitudes between -128 and 127, which are played at 48kHz. Only a single call can be buffered at once; when the speaker has room for more audio it fires the "speaker_audio_empty" event. A call accepts at most 128 * 1024 amplitudes.
+
+DFPWM audio can be converted to amplitudes with the cc.audio.dfpwm module:
+
+    local dfpwm = require "cc.audio.dfpwm"
+    local speaker = peripheral.find("speaker")
+    local decoder = dfpwm.make_decoder()
+
+    for chunk in io.lines("data/example.dfpwm", 16 * 1024) do
+        local buffer = decoder(chunk)
+        while not speaker.playAudio(buffer) do
+            os.pullEvent("speaker_audio_empty")
+        end
+    end
+
+The "speaker" program can play DFPWM files (and 8-bit 48kHz mono WAV files) for you: type "help speaker".
+stop() immediately stops any audio started with playAudio, and clears any buffered audio.

@@ -9,6 +9,7 @@ import dan200.computercraft.ComputerCraft;
 import dan200.computercraft.client.render.TileEntityCableRenderer;
 import dan200.computercraft.client.render.TileEntityMonitorRenderer;
 import dan200.computercraft.client.render.TileEntityTurtleRenderer;
+import dan200.computercraft.client.sound.SpeakerManager;
 import dan200.computercraft.shared.command.CommandCopy;
 import dan200.computercraft.shared.peripheral.modem.wired.TileCable;
 import dan200.computercraft.shared.peripheral.monitor.ClientMonitor;
@@ -20,6 +21,7 @@ import net.minecraftforge.event.world.WorldEvent;
 import net.minecraftforge.fml.client.registry.ClientRegistry;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import net.minecraftforge.fml.common.gameevent.TickEvent;
 import net.minecraftforge.fml.relauncher.Side;
 
 public class ComputerCraftProxyClient extends ComputerCraftProxyCommon
@@ -53,7 +55,14 @@ public class ComputerCraftProxyClient extends ComputerCraftProxyCommon
             if( event.getWorld().isRemote )
             {
                 ClientMonitor.destroyAll();
+                SpeakerManager.reset();
             }
+        }
+
+        @SubscribeEvent
+        public static void onClientTick( TickEvent.ClientTickEvent event )
+        {
+            if( event.phase == TickEvent.Phase.END ) SpeakerManager.tick();
         }
     }
 

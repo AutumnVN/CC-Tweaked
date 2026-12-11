@@ -1,0 +1,55 @@
+name: build
+
+on: [ pull_request, push ]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: checkout repository
+        uses: actions/checkout@v4
+      - name: validate gradle wrapper
+        uses: gradle/actions/wrapper-validation@v4
+      - name: setup jdk
+        uses: actions/setup-java@v4
+        with:
+          java-version: '8'
+          distribution: 'temurin'
+      - name: cache gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/caches/minecraft
+            ~/.gradle/wrapper/dists
+          key: ${{ runner.os }}-gradle-${{ hashFiles('gradle.properties', 'build.gradle', 'gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: |
+            ${{ runner.os }}-gradle-
+      - name: make gradle wrapper executable
+        run: chmod +x ./gradlew
+      - name: build
+        run: |
+          for i in 1 2 3; do
+            if ./gradlew --version; then
+              break
+            fi
+            sleep 15
+          done
+          ./gradlew build
+      - name: capture build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Artifacts
+          path: build/libs/
+      - name: release
+        if: github.event_name == 'push'
+        run: |
+          JAR=$(ls build/libs/cc-tweaked-*.jar | grep -v -- '-dev.jar' | grep -v -- '-sources.jar' | head -n 1)
+          [ -n "$JAR" ] || { echo "no jar found"; exit 1; }
+          gh release create release --title "release" || true
+          gh release upload release --clobber "$JAR"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

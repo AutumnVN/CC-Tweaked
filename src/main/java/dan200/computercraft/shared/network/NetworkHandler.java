@@ -46,6 +46,8 @@ public final class NetworkHandler
         registerMainThread( 13, Side.CLIENT, ComputerTerminalClientMessage::new );
         registerMainThread( 14, Side.CLIENT, PlayRecordClientMessage::new );
         registerMainThread( 15, Side.CLIENT, MonitorClientMessage::new );
+        registerMainThread( 16, Side.CLIENT, SpeakerAudioClientMessage::new );
+        registerMainThread( 17, Side.CLIENT, SpeakerStopClientMessage::new );
     }
 
     public static void sendToPlayer( EntityPlayer player, IMessage packet )
